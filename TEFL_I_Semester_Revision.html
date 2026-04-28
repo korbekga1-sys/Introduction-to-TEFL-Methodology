@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEFL Methodology I — End-of-semester revision</title>
+<style>
+  :root {
+    --navy:    #343F56;
+    --navy-dk: #1E293F;
+    --gold:    #E4C109;
+    --gold-dk: #B8970C;
+    --cream:   #F5E6CA;
+    --bluegrey:#646E86;
+    --sky:     #87CEEB;
+    --red:     #D85C5C;
+    --green:   #5CB85C;
+    --shadow:  0 4px 20px rgba(0,0,0,0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: var(--navy-dk);
+    color: var(--cream);
+    font-family: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  /* ---------- Header ---------- */
+  header {
+    flex: 0 0 auto;
+    padding: 16px 32px 10px;
+    border-bottom: 1px solid rgba(100,110,134,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  header .course {
+    font-size: 13px;
+    color: var(--bluegrey);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  header .topic-badge {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    padding: 6px 14px;
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+  }
+  header .topic-badge.hidden {
+    visibility: hidden;
+  }
+  header .progress {
+    font-size: 13px;
+    color: var(--bluegrey);
+    font-weight: 600;
+  }
+  header .gold-strip {
+    width: 36px;
+    height: 3px;
+    background: var(--gold);
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  header .left {
+    display: flex;
+    align-items: center;
+  }
+  /* ---------- Main ---------- */
+  main {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 48px;
+  }
+  main[hidden] {
+    display: none !important;
+  }
+  .container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  /* ---------- Intro screen ---------- */
+  #screen-intro .container {
+    text-align: center;
+  }
+  #screen-intro h1 {
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  #screen-intro h1 .accent {
+    color: var(--gold);
+  }
+  #screen-intro .subtitle {
+    font-size: 22px;
+    color: var(--gold);
+    font-style: italic;
+    margin-bottom: 36px;
+  }
+  #screen-intro .meta {
+    display: flex;
+    gap: 60px;
+    justify-content: center;
+    margin: 36px 0 48px;
+  }
+  #screen-intro .meta-item {
+    text-align: center;
+  }
+  #screen-intro .meta-item .num {
+    font-size: 56px;
+    color: var(--gold);
+    font-weight: 900;
+    line-height: 1;
+  }
+  #screen-intro .meta-item .lbl {
+    font-size: 14px;
+    color: var(--bluegrey);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  #screen-intro .topics-list {
+    color: var(--cream);
+    font-size: 15px;
+    margin: 24px auto 36px;
+    max-width: 800px;
+    line-height: 1.7;
+    opacity: 0.85;
+  }
+  #screen-intro .topics-list span {
+    color: var(--gold);
+    font-weight: 600;
+  }
+  /* ---------- Question screen ---------- */
+  .question-text {
+    font-size: 30px;
+    line-height: 1.35;
+    color: var(--cream);
+    margin-bottom: 32px;
+    font-weight: 500;
+  }
+  .question-text em {
+    color: var(--sky);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .option {
+    display: flex;
+    align-items: stretch;
+    background: var(--navy);
+    border: 1.5px solid rgba(100,110,134,0.35);
+    border-radius: 8px;
+    padding: 0;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    overflow: hidden;
+  }
+  .option:hover:not(.revealed-correct):not(.revealed-incorrect) {
+    border-color: var(--bluegrey);
+    background: #3D4862;
+  }
+  .option.highlighted {
+    border-color: var(--gold);
+    background: #3D4862;
+  }
+  .option .letter {
+    flex: 0 0 60px;
+    background: rgba(100,110,134,0.18);
+    color: var(--gold);
+    font-size: 22px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .option .text {
+    flex: 1 1 auto;
+    padding: 18px 22px;
+    color: var(--cream);
+    font-size: 19px;
+    line-height: 1.4;
+    display: flex;
+    align-items: center;
+  }
+  .option.revealed-correct {
+    background: rgba(228, 193, 9, 0.12);
+    border-color: var(--gold);
+    border-width: 2px;
+  }
+  .option.revealed-correct .letter {
+    background: var(--gold);
+    color: var(--navy-dk);
+  }
+  .option.revealed-correct .text {
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .option.revealed-incorrect {
+    opacity: 0.42;
+  }
+  .discussion-hint {
+    color: var(--bluegrey);
+    font-size: 14px;
+    font-style: italic;
+    margin-bottom: 20px;
+    padding-left: 4px;
+  }
+  /* ---------- Reveal panel ---------- */
+  .reveal-panel {
+    background: rgba(135, 206, 235, 0.08);
+    border-left: 3px solid var(--sky);
+    padding: 18px 22px;
+    margin-top: 20px;
+    border-radius: 0 6px 6px 0;
+    display: none;
+  }
+  .reveal-panel.show {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .reveal-panel .label {
+    color: var(--sky);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .reveal-panel .body {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--cream);
+  }
+  .reveal-panel .body strong {
+    color: var(--gold);
+  }
+  /* ---------- Outro ---------- */
+  #screen-outro .container {
+    text-align: center;
+  }
+  #screen-outro h1 {
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+  #screen-outro .subtitle {
+    font-size: 22px;
+    color: var(--cream);
+    font-style: italic;
+    margin-bottom: 40px;
+  }
+  #screen-outro .recap {
+    text-align: left;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    background: var(--navy);
+    border: 1px solid rgba(100,110,134,0.3);
+    border-radius: 10px;
+    padding: 30px 36px;
+  }
+  #screen-outro .recap h3 {
+    color: var(--gold);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  #screen-outro .recap-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 32px;
+  }
+  #screen-outro .recap-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  #screen-outro .recap-item .num {
+    flex: 0 0 28px;
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 18px;
+  }
+  #screen-outro .recap-item .lbl {
+    font-size: 15px;
+    color: var(--cream);
+    line-height: 1.4;
+  }
+  /* ---------- Buttons ---------- */
+  .btn-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+  .btn {
+    padding: 14px 32px;
+    border: 1.5px solid var(--gold);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--gold);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+  }
+  .btn:hover {
+    background: var(--gold);
+    color: var(--navy-dk);
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy-dk);
+  }
+  .btn-primary:hover {
+    background: var(--cream);
+    border-color: var(--cream);
+  }
+  .btn-ghost {
+    border-color: var(--bluegrey);
+    color: var(--bluegrey);
+  }
+  .btn-ghost:hover {
+    border-color: var(--cream);
+    background: transparent;
+    color: var(--cream);
+  }
+  .btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .btn:disabled:hover {
+    background: transparent;
+    color: var(--bluegrey);
+    border-color: var(--bluegrey);
+  }
+  /* ---------- Footer / Nav ---------- */
+  footer {
+    flex: 0 0 auto;
+    padding: 18px 32px 22px;
+    border-top: 1px solid rgba(100,110,134,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  footer .help {
+    font-size: 12px;
+    color: var(--bluegrey);
+    letter-spacing: 0.4px;
+  }
+  footer kbd {
+    background: var(--navy);
+    border: 1px solid var(--bluegrey);
+    color: var(--cream);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    margin: 0 2px;
+    font-family: 'Roboto Mono', monospace;
+  }
+  footer .nav-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  /* ---------- Responsive (smaller projectors / laptops) ---------- */
+  @media (max-height: 720px) {
+    .question-text { font-size: 24px; margin-bottom: 22px; }
+    .option .text { font-size: 17px; padding: 14px 18px; }
+    .option .letter { font-size: 19px; flex: 0 0 50px; }
+    main { padding: 18px 32px; }
+    #screen-intro h1 { font-size: 44px; }
+    #screen-outro h1 { font-size: 50px; }
+    .reveal-panel { padding: 14px 18px; margin-top: 14px; }
+    .reveal-panel .body { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="left">
+    <div class="gold-strip"></div>
+    <div class="course">Introduction to TEFL Methodology I &middot; End-of-semester revision</div>
+  </div>
+  <div id="topic-badge" class="topic-badge hidden">TOPIC</div>
+  <div id="progress" class="progress"></div>
+</header>
+
+<!-- INTRO SCREEN -->
+<main id="screen-intro">
+  <div class="container">
+    <h1>End-of-semester <span class="accent">revision</span></h1>
+    <p class="subtitle">Ten questions across the eight topics we have covered this semester.</p>
+
+    <div class="meta">
+      <div class="meta-item">
+        <div class="num">10</div>
+        <div class="lbl">Questions</div>
+      </div>
+      <div class="meta-item">
+        <div class="num">8</div>
+        <div class="lbl">Topics</div>
+      </div>
+      <div class="meta-item">
+        <div class="num">10</div>
+        <div class="lbl">Minutes</div>
+      </div>
+    </div>
+
+    <div class="topics-list">
+      <span>1.</span> Aims of ELT &nbsp;&middot;&nbsp;
+      <span>2.</span> Intercultural Communicative Competence &nbsp;&middot;&nbsp;
+      <span>3.</span> Curriculum &amp; Syllabus &nbsp;&middot;&nbsp;
+      <span>4.</span> CEFR &nbsp;&middot;&nbsp;
+      <span>5.</span> Aims &amp; Objectives &nbsp;&middot;&nbsp;
+      <span>6.</span> Activity Design &nbsp;&middot;&nbsp;
+      <span>7.</span> Lesson Planning &nbsp;&middot;&nbsp;
+      <span>8.</span> Textbook Evaluation &amp; Adaptation
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz()">Begin revision &rarr;</button>
+    </div>
+  </div>
+</main>
+
+<!-- QUESTION SCREEN -->
+<main id="screen-question" hidden>
+  <div class="container">
+    <div id="question-text" class="question-text"></div>
+    <div id="options" class="options"></div>
+    <div id="discussion-hint" class="discussion-hint">
+      &mdash; Discuss in pairs or as a class, then click <strong style="color:var(--gold)">Reveal answer</strong>.
+    </div>
+    <div id="reveal-panel" class="reveal-panel">
+      <div class="label">The answer</div>
+      <div id="reveal-body" class="body"></div>
+    </div>
+  </div>
+</main>
+
+<!-- OUTRO SCREEN -->
+<main id="screen-outro" hidden>
+  <div class="container">
+    <h1>Well done.</h1>
+    <p class="subtitle">A whole semester, in one short revision.</p>
+
+    <div class="recap">
+      <h3>What we covered this semester</h3>
+      <div class="recap-grid">
+        <div class="recap-item"><div class="num">01</div><div class="lbl"><strong style="color:var(--gold)">Aims of ELT</strong> &mdash; why we teach English, who owns it, what makes a good speaker.</div></div>
+        <div class="recap-item"><div class="num">02</div><div class="lbl"><strong style="color:var(--gold)">ICC</strong> &mdash; grammar isn't enough; cultural and strategic competence matter.</div></div>
+        <div class="recap-item"><div class="num">03</div><div class="lbl"><strong style="color:var(--gold)">Curriculum &amp; syllabus</strong> &mdash; the wider plan and the path through it.</div></div>
+        <div class="recap-item"><div class="num">04</div><div class="lbl"><strong style="color:var(--gold)">CEFR</strong> &mdash; can-do statements as a shared international scale.</div></div>
+        <div class="recap-item"><div class="num">05</div><div class="lbl"><strong style="color:var(--gold)">Aims &amp; objectives</strong> &mdash; from teacher intentions to learner outcomes.</div></div>
+        <div class="recap-item"><div class="num">06</div><div class="lbl"><strong style="color:var(--gold)">Activity design</strong> &mdash; lead-in, set up, run, close, follow-on.</div></div>
+        <div class="recap-item"><div class="num">07</div><div class="lbl"><strong style="color:var(--gold)">Lesson planning</strong> &mdash; why, what, how &mdash; with anticipated problems.</div></div>
+        <div class="recap-item"><div class="num">08</div><div class="lbl"><strong style="color:var(--gold)">Textbook evaluation &amp; adaptation</strong> &mdash; omit, add, substitute, modify.</div></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="restart()">Restart revision</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div id="footer-help" class="help">
+    <kbd>&larr;</kbd>&nbsp;<kbd>&rarr;</kbd> navigate &nbsp;&middot;&nbsp;
+    <kbd>R</kbd> reveal &nbsp;&middot;&nbsp;
+    <kbd>1</kbd>&hairsp;<kbd>2</kbd>&hairsp;<kbd>3</kbd>&hairsp;<kbd>4</kbd> highlight an option
+  </div>
+  <div id="nav-buttons" class="nav-buttons">
+    <button id="btn-prev" class="btn btn-ghost" onclick="prev()" disabled>&larr; Previous</button>
+    <button id="btn-reveal" class="btn" onclick="reveal()">Reveal answer</button>
+    <button id="btn-next" class="btn btn-primary" onclick="next()">Next &rarr;</button>
+  </div>
+</footer>
+
+<script>
+'use strict';
+
+const QUESTIONS = [
+  {
+    topic: "Topic 1 \u00b7 Aims of ELT",
+    text: "A German tourist and a Japanese tourist meet in Prague and chat to each other in English. Neither is a native speaker. The form of English they are using is best described as:",
+    options: [
+      "ESL (English as a Second Language)",
+      "EFL (English as a Foreign Language)",
+      "ELF (English as a Lingua Franca)",
+      "EAP (English for Academic Purposes)"
+    ],
+    correctIndex: 2,
+    explanation: "<strong>ELF</strong> describes English used between non-native speakers from different L1 backgrounds. It's the most common kind of English communication in the world today, and it's a useful corrective to the assumption that the goal of ELT is always to sound like a native speaker. <em>(Jenkins; Crystal, 2003)</em>"
+  },
+  {
+    topic: "Topic 2 \u00b7 Intercultural Communicative Competence",
+    text: "A learner doesn't know the English word for <em>crutches</em>, so they say: \u201cthe sticks you use when you've broken your leg.\u201d Which competence are they drawing on?",
+    options: [
+      "Grammatical competence",
+      "Sociolinguistic competence",
+      "Discourse competence",
+      "Strategic competence"
+    ],
+    correctIndex: 3,
+    explanation: "<strong>Strategic competence</strong> is what keeps communication going when something is missing &ndash; circumlocution, paraphrasing, asking for help. Canale &amp; Swain (1980) singled it out as a distinct skill, and Bachman (1990) gave it a central role. It's the competence that makes a learner sound resourceful rather than stuck."
+  },
+  {
+    topic: "Topic 3 \u00b7 Curriculum & Syllabus",
+    text: "A school officially teaches a science curriculum, but always seats the boys at the front desks and the girls at the back. This unspoken arrangement teaches something too. What kind of curriculum is at work here?",
+    options: [
+      "Explicit curriculum",
+      "Implicit curriculum",
+      "Hidden curriculum",
+      "Excluded curriculum"
+    ],
+    correctIndex: 2,
+    explanation: "<strong>Hidden curriculum</strong> describes the unstated lessons schools teach through routines, expectations, and physical arrangements. The explicit curriculum is what's written down; the hidden curriculum is what students actually absorb on top of it. Recognising it is the first step in deciding whether to challenge it. <em>(Jackson, 1968)</em>"
+  },
+  {
+    topic: "Topic 3 \u00b7 Curriculum & Syllabus",
+    text: "A coursebook organises its units around the headings <em>at the airport</em>, <em>at the doctor's office</em>, <em>at a restaurant</em>, <em>at the post office</em>. Which type of syllabus is this?",
+    options: [
+      "Functional syllabus",
+      "Situational syllabus",
+      "Topic-based syllabus",
+      "Task-based syllabus"
+    ],
+    correctIndex: 1,
+    explanation: "<strong>Situational syllabus</strong> &ndash; organised around physical or social settings. (A <em>functional</em> syllabus would be organised around language functions like apologising, requesting, complaining; a <em>topic-based</em> one around themes like sport, music, family.) The situational approach is intuitive but can over-fragment the language, since real-life situations rarely use one neat language pattern."
+  },
+  {
+    topic: "Topic 4 \u00b7 CEFR",
+    text: "A learner can understand the main points of clear standard speech on familiar topics, deal with most situations encountered while travelling, and produce simple connected text on topics of personal interest. What CEFR level is this?",
+    options: [
+      "A2 (Elementary, Basic User)",
+      "B1 (Threshold, Independent User)",
+      "B2 (Vantage, Independent User)",
+      "C1 (Effective Operational Proficiency)"
+    ],
+    correctIndex: 1,
+    explanation: "<strong>B1</strong> &ndash; the Threshold level, where learners cross from \u2018Basic User\u2019 to \u2018Independent User'. Notice how the descriptor is phrased as <em>can-do</em> statements (can understand, can deal with, can produce) rather than as grammar items mastered. That can-do framing is the CEFR's central methodological move. <em>(CEFR Companion Volume, 2018)</em>"
+  },
+  {
+    topic: "Topic 5 \u00b7 Setting Aims and Objectives",
+    text: "A teacher writes these four lines in a lesson plan for a B1 grammar lesson. Which one is the lesson <em>aim</em>?",
+    options: [
+      "Students complete a gap-fill on present perfect forms individually, then check in pairs.",
+      "To enable students to use the present perfect when describing their life experiences.",
+      "The teacher elicits example sentences from students and writes them on the board with a timeline.",
+      "Students mingle and ask each other \u2018Have you ever\u2026?\u2019 questions about travel and food."
+    ],
+    correctIndex: 1,
+    explanation: "<strong>B</strong> is the lesson aim. Aims describe what the lesson is FOR &ndash; the teacher's intention or purpose &ndash; typically phrased with verbs like <em>to enable, to develop, to introduce, to practise</em>. The other three are PROCEDURES: they describe HOW the lesson will get there \u2013 concrete actions, materials, groupings, sometimes timings. A clear lesson plan needs both, but they belong in different sections; dropping a procedure into the aim slot (\u2018Students do exercise 3a\u2019) leaves the lesson without a stated purpose, and a real lesson aim should always be a sentence you could finish with \u2018\u2026so that students can do X by the end\u2019."
+  },
+  {
+    topic: "Topic 6 \u00b7 Activity Design",
+    text: "Students choose any topic they like and discuss it with a partner for five minutes. The teacher only listens, taking notes for delayed feedback. This is an example of:",
+    options: [
+      "Controlled practice",
+      "Guided practice",
+      "Free practice",
+      "A reflective activity"
+    ],
+    correctIndex: 2,
+    explanation: "<strong>Free practice</strong> &ndash; learners choose their own content and language; the focus is fluency, not accuracy. Controlled practice (drills, gap-fills with one right answer) and guided practice (controlled topic, freer language) sit on the more constrained end of the spectrum. The progression controlled \u2192 guided \u2192 free is a useful planning sequence in a single lesson."
+  },
+  {
+    topic: "Topic 7 \u00b7 Lesson Planning",
+    text: "Vygotsky's term for the gap between what a learner can do independently and what they can do with help from a more knowledgeable other is:",
+    options: [
+      "Comprehensible input (i + 1)",
+      "The Affective Filter",
+      "The Zone of Proximal Development",
+      "The Monitor Hypothesis"
+    ],
+    correctIndex: 2,
+    explanation: "The <strong>Zone of Proximal Development (ZPD)</strong> &ndash; Vygotsky's concept that learning happens in that gap, with scaffolding from teacher or peers. The other three are all Krashen's hypotheses, which deal with the input itself rather than the social architecture around it. ZPD is the theoretical basis for why scaffolding matters in lesson planning. <em>(Vygotsky, 1978)</em>"
+  },
+  {
+    topic: "Topic 7 \u00b7 Lesson Planning",
+    text: "While planning a listening lesson, a teacher writes: \u201cStudents may confuse <em>since</em> and <em>for</em> when listening for time references.\u201d This planning move is best called:",
+    options: [
+      "Stage aim",
+      "Lead-in",
+      "Anticipated problems",
+      "Reflection on aims"
+    ],
+    correctIndex: 2,
+    explanation: "<strong>Anticipated problems</strong> &ndash; the section of a lesson plan where the teacher predicts where learners will struggle and prepares solutions in advance. It is the move that turns a plan from a script into a flexible tool, and it is what distinguishes experienced lesson planners from novices. <em>(Harmer; Scrivener, 2005)</em>"
+  },
+  {
+    topic: "Topic 8 \u00b7 Textbook Evaluation & Adaptation",
+    text: "A teacher decides that the textbook's reading text about Christmas in England will not engage her Czech learners. She replaces it with a text about Czech Easter traditions instead. Which adaptation technique is she using?",
+    options: [
+      "Omission",
+      "Addition",
+      "Substitution",
+      "Modification"
+    ],
+    correctIndex: 2,
+    explanation: "<strong>Substitution</strong> &ndash; the original is removed and replaced with material that serves approximately the same purpose. The principle informing this adaptation is <em>localisation</em>: matching the cultural context of the learners. Compare with omission (just leave it out), addition (bring in extra material alongside), and modification (rework what's already there). <em>(Rathert &amp; Cabaro\u011flu, 2022)</em>"
+  }
+];
+
+// ---- State ----
+let currentIndex = 0;
+let revealed = false;
+let highlighted = -1;
+
+const $intro = document.getElementById('screen-intro');
+const $question = document.getElementById('screen-question');
+const $outro = document.getElementById('screen-outro');
+const $topicBadge = document.getElementById('topic-badge');
+const $progress = document.getElementById('progress');
+const $questionText = document.getElementById('question-text');
+const $options = document.getElementById('options');
+const $hint = document.getElementById('discussion-hint');
+const $revealPanel = document.getElementById('reveal-panel');
+const $revealBody = document.getElementById('reveal-body');
+const $btnPrev = document.getElementById('btn-prev');
+const $btnReveal = document.getElementById('btn-reveal');
+const $btnNext = document.getElementById('btn-next');
+const $navButtons = document.getElementById('nav-buttons');
+const $footerHelp = document.getElementById('footer-help');
+
+function showFooterControls(show) {
+  $navButtons.style.visibility = show ? 'visible' : 'hidden';
+  $footerHelp.style.visibility = show ? 'visible' : 'hidden';
+}
+
+function startQuiz() {
+  $intro.hidden = true;
+  $question.hidden = false;
+  $outro.hidden = true;
+  showFooterControls(true);
+  currentIndex = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  const q = QUESTIONS[currentIndex];
+  revealed = false;
+  highlighted = -1;
+
+  $topicBadge.textContent = q.topic;
+  $topicBadge.classList.remove('hidden');
+  $progress.textContent = `Question ${currentIndex + 1} of ${QUESTIONS.length}`;
+
+  $questionText.innerHTML = q.text;
+  $options.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.dataset.index = i;
+    div.innerHTML = `
+      <div class="letter">${String.fromCharCode(65 + i)}</div>
+      <div class="text">${opt}</div>
+    `;
+    div.onclick = () => highlight(i);
+    $options.appendChild(div);
+  });
+
+  $hint.style.display = '';
+  $revealPanel.classList.remove('show');
+  $btnReveal.disabled = false;
+  $btnReveal.style.display = '';
+  $btnPrev.disabled = currentIndex === 0;
+
+  if (currentIndex === QUESTIONS.length - 1) {
+    $btnNext.textContent = 'Finish \u2192';
+  } else {
+    $btnNext.innerHTML = 'Next &rarr;';
+  }
+}
+
+function highlight(i) {
+  if (revealed) return;
+  highlighted = i;
+  Array.from($options.children).forEach((el, j) => {
+    el.classList.toggle('highlighted', j === i);
+  });
+}
+
+function reveal() {
+  if (revealed) return;
+  revealed = true;
+  const q = QUESTIONS[currentIndex];
+
+  Array.from($options.children).forEach((el, j) => {
+    el.classList.remove('highlighted');
+    if (j === q.correctIndex) {
+      el.classList.add('revealed-correct');
+    } else {
+      el.classList.add('revealed-incorrect');
+    }
+  });
+
+  $revealBody.innerHTML = q.explanation;
+  $revealPanel.classList.add('show');
+  $hint.style.display = 'none';
+  $btnReveal.disabled = true;
+}
+
+function next() {
+  if (currentIndex >= QUESTIONS.length - 1) {
+    finish();
+    return;
+  }
+  currentIndex++;
+  showQuestion();
+}
+
+function prev() {
+  if (currentIndex === 0) return;
+  currentIndex--;
+  showQuestion();
+}
+
+function finish() {
+  $question.hidden = true;
+  $outro.hidden = false;
+  $topicBadge.classList.add('hidden');
+  $progress.textContent = '';
+  showFooterControls(false);
+}
+
+function restart() {
+  $outro.hidden = true;
+  $intro.hidden = false;
+  $topicBadge.classList.add('hidden');
+  $progress.textContent = '';
+  showFooterControls(false);
+}
+
+// ---- Keyboard nav ----
+document.addEventListener('keydown', (e) => {
+  if (!$intro.hidden && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    startQuiz();
+    return;
+  }
+  if (!$outro.hidden) {
+    if (e.key === 'r' || e.key === 'R') restart();
+    return;
+  }
+  if (!$question.hidden) {
+    if (e.key === 'ArrowRight' || e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      if (!revealed) reveal();
+      else next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'p' || e.key === 'P') {
+      e.preventDefault();
+      prev();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      reveal();
+    } else if (['1','2','3','4'].includes(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      const q = QUESTIONS[currentIndex];
+      if (idx >= 0 && idx < q.options.length) highlight(idx);
+    } else if (e.key === 'Escape') {
+      if (!revealed) {
+        highlighted = -1;
+        Array.from($options.children).forEach(el => el.classList.remove('highlighted'));
+      }
+    }
+  }
+});
+
+// ---- Init: hide footer controls on the intro screen ----
+showFooterControls(false);
+</script>
+</body>
+</html>
